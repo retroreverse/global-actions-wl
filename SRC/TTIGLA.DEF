@@ -1,0 +1,7 @@
+; TTIGLA.DLL: Global Actions (WL) for The Major BBS 6.2 (DOS)
+LIBRARY     TTIGLA
+DESCRIPTION 'Global Actions def file'
+PROTMODE
+EXPORTS
+     _glawdb             @1
+     _glaactlst          @2
