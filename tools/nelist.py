@@ -2,15 +2,16 @@
 
     nelist.py DLL [--map MAP] seg [start [end]]      hex offsets
 """
+import os
 import re, subprocess, sys, tempfile, bisect
 from pathlib import Path
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(HERE), str(HERE / 'tools')]
 from ne import NE
-GSBL = Path.home().joinpath('agent/dedos/research/point-patches-fromtag/work/td/build/drive/BBSV6/DLIB/GSBLIMP.LIB')
-DEFS = {'MAJORBBS': Path.home().joinpath('agent/dedos/research/dos-ico/work/wg101d/dlib/majorbbs.def'),
-        'GALME': Path.home().joinpath('agent/dedos/research/dos-ico/work/wg101d/dlib/gmedef.def')}
+GSBL = Path(os.environ.get('RETRO_WORKSPACE', '.')) / 'research/point-patches-fromtag/work/td/build/drive/BBSV6/DLIB/GSBLIMP.LIB'
+DEFS = {'MAJORBBS': Path(os.environ.get('RETRO_WORKSPACE', '.')) / 'research/dos-ico/work/wg101d/dlib/majorbbs.def',
+        'GALME': Path(os.environ.get('RETRO_WORKSPACE', '.')) / 'research/dos-ico/work/wg101d/dlib/gmedef.def'}
 DATASEG = {1: 4, 2: 3}
 
 
