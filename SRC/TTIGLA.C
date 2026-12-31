@@ -17,9 +17,19 @@
 #include "majorbbs.h"
 #include "ttigla.h"
 
+#ifdef GCWINNT
+#define USR_CLS   usrcls
+#define USR_AT(i) (*usroff(i))
+#else
+#define USR_CLS   class
+#define USR_AT(i) user[i]
+#endif
+
 #define VERSION   "3.20"
 #define ANSION       1        /* usracc.ansifl: user has ANSI on            */
+#ifndef CYCLE
 #define CYCLE      240        /* btuinj() status that keeps a list going    */
+#endif
 #define ROOM       200        /* output buffer space wanted for a list line */
 #define WRDSIZ      10        /* action word with its terminator            */
 #define DSCSIZ      80        /* one of an action's texts                   */
@@ -88,24 +98,39 @@ struct action {               /* an action word, as in TTIGLAW.DAT          */
      char spare[135];
 };
 
+#ifdef GCWINNT
+#pragma pack(push, 1)
+typedef short BTVINT;
+#else
+typedef int BTVINT;
+#endif
+
 struct glausr {               /* a user's settings, as in TTIGLAU.DAT       */
      char userid[UIDSIZ];     /*   User-ID                                  */
-     int actons;              /*   actions are on                           */
-     int alls;                /*   wants actions done to ALL                */
+     BTVINT actons;           /*   actions are on                           */
+     BTVINT alls;             /*   wants actions done to ALL                */
      char forgot[MAXFOR][UIDSIZ];  /* people whose actions are refused      */
-     int state;               /*   where the user was before the word list  */
-     int substt;              /*   and the substate there                   */
+     BTVINT state;            /*   where the user was before the word list  */
+     BTVINT substt;           /*   and the substate there                   */
      long recpos;             /*   last word shown by the word list         */
      char spare[58];
 };
 
 struct place {                /* where all can be addressed, TTIGLAM.DAT    */
-     int modnum;              /*   module number                            */
-     int substt;              /*   substate                                 */
+     BTVINT modnum;           /*   module number                            */
+     BTVINT substt;           /*   substate                                 */
      char spare[96];
 };
 
+#ifdef GCWINNT
+#pragma pack(pop)
+#endif
+
+#ifdef GCWINNT
+HMCVFILE glamb;               /* TTIGLA.MCV                                 */
+#else
 FILE *glamb;                  /* TTIGLA.MCV                                 */
+#endif
 BTVFILE *modbb;               /* TTIGLAM.DAT: modules and their substates   */
 BTVFILE *usrbb;               /* TTIGLAU.DAT: users                         */
 BTVFILE * EXPORT glawdb;      /* TTIGLAW.DAT: action words                  */
@@ -207,7 +232,7 @@ glacmd(void)                  /* global command handler                     */
 
      setmbk(glamb);
      if ((usrptr->flags&INVISB) == 0 && hasmkey(GLAKEY)
-      && usrptr->class == ACTUSR && glareg() && margc != 0
+      && usrptr->USR_CLS == ACTUSR && glareg() && margc != 0
       && margv[0][0] == glachr && strlen(margv[0]) != 1) {
           glaptr=&glausr[usrnum];
           if (margc == 1 && sameas(margv[0]+1,"HELP")) {
@@ -1099,9 +1124,9 @@ genact(void)                  /* generic action: user's own words           */
                gcrbtv(&modrec,0);
                if (usrptr->substt != modrec.substt) {
                     for (i=0 ; nterms > i ; i++) {
-                         if (user[i].class != VACANT
-                          && user[i].class != ONLINE
-                          && (user[i].flags&INVISB) == 0
+                         if (USR_AT(i).USR_CLS != VACANT
+                          && USR_AT(i).USR_CLS != ONLINE
+                          && (USR_AT(i).flags&INVISB) == 0
                           && usrnum != i && i != target
                           && glausr[i].actons
                           && !isforg(i,usaptr->userid)) {
@@ -1152,7 +1177,7 @@ fndusr(void)                  /* find who margv[1] and on stand for         */
           count=0;
           match=NOTHERE;
           for (j=0 ; nterms > j ; j++) {
-               if (user[j].class == ACTUSR && onsys(uacoff(j)->userid)
+               if (USR_AT(j).USR_CLS == ACTUSR && onsys(uacoff(j)->userid)
                 && sameto(name,othuap->userid)
                 && (othusp->flags&INVISB) == 0) {
                     count++;
@@ -1283,8 +1308,8 @@ doact(void)                   /* do the action whose word was typed         */
                return;
           }
           for (i=0 ; nterms > i ; i++) {
-               if (user[i].class != VACANT && user[i].class != ONLINE
-                && (user[i].flags&INVISB) == 0 && usrnum != i
+               if (USR_AT(i).USR_CLS != VACANT && USR_AT(i).USR_CLS != ONLINE
+                && (USR_AT(i).flags&INVISB) == 0 && usrnum != i
                 && glausr[i].actons && !isforg(i,usaptr->userid)) {
                     othuap=uacoff(i);
                     if (onsys(othuap->userid) && othkey(actrec.key)
@@ -1306,8 +1331,8 @@ doact(void)                   /* do the action whose word was typed         */
      }
      if (sameas(margv[1],"ALL")) {
           for (i=0 ; nterms > i ; i++) {
-               if (user[i].class != VACANT && user[i].class != ONLINE
-                && (user[i].flags&INVISB) == 0 && usrnum != i
+               if (USR_AT(i).USR_CLS != VACANT && USR_AT(i).USR_CLS != ONLINE
+                && (USR_AT(i).flags&INVISB) == 0 && usrnum != i
                 && glausr[i].alls && glausr[i].actons
                 && !isforg(i,usaptr->userid)) {
                     othuap=uacoff(i);
@@ -1405,8 +1430,8 @@ doact(void)                   /* do the action whose word was typed         */
                fmtact(actrec.others);
                prfmsg(PRNTAC,outact);
                for (i=0 ; nterms > i ; i++) {
-                    if (user[i].class != VACANT && user[i].class != ONLINE
-                     && (user[i].flags&INVISB) == 0 && usrnum != i
+                    if (USR_AT(i).USR_CLS != VACANT && USR_AT(i).USR_CLS != ONLINE
+                     && (USR_AT(i).flags&INVISB) == 0 && usrnum != i
                      && i != who && glausr[i].actons
                      && !isforg(i,usaptr->userid)) {
                          othuap=uacoff(i);
@@ -1544,13 +1569,13 @@ talkto(void)                  /* use the talk verb with the words typed     */
      rstrin();
      prfmsg(ACTONE,usaptr->userid,actrec.verb,margv[1]);
      for (i=0 ; nterms > i ; i++) {
-          if (user[i].class != VACANT && user[i].class != ONLINE
-           && (user[i].flags&INVISB) == 0 && usrnum != i
+          if (USR_AT(i).USR_CLS != VACANT && USR_AT(i).USR_CLS != ONLINE
+           && (USR_AT(i).flags&INVISB) == 0 && usrnum != i
            && glausr[i].actons && !isforg(i,usaptr->userid)) {
                othuap=uacoff(i);
                if (onsys(othuap->userid) && othkey(actrec.key)
-                && user[i].state == usrptr->state
-                && user[i].substt == usrptr->substt) {
+                && USR_AT(i).state == usrptr->state
+                && USR_AT(i).substt == usrptr->substt) {
                     glainj();
                }
           }
@@ -1670,8 +1695,8 @@ glainj(void)                  /* put the text on user othusn's screen       */
      if ((othusp->flags&NOINJO) != 0) {
           return(0);
      }
-     if (module[user[othusn].state]->injrou != NULL) {
-          return((*module[user[othusn].state]->injrou)());
+     if (module[USR_AT(othusn).state]->injrou != NULL) {
+          return((*module[USR_AT(othusn).state]->injrou)());
      }
      outprf(othusn);
      return(1);

@@ -10,11 +10,11 @@ Unified MajorBBS / Worldgroup source repository (DOS + NT + support utilities).
 | **DLL / Binary ID(s)** | `TTIGLA.DLL` |
 | **Version(s)** | 3.20 |
 | **DOS Platform** | Yes (BC++ 3.1 NE16) |
-| **NT Platform** | No |
+| **NT Platform** | Yes (BC++ 5.0 PE32 NT Port) |
 | **DOS Byte-Exact** | Whole-DLL Exact |
-| **NT Byte-Exact** | N/A |
+| **NT Byte-Exact** | N/A (NT port of DOS-only 3.20) |
 | **Humanization** | Full |
-| **Source Unification** | Single-platform clean repository |
+| **Source Unification** | Unified DOS + NT source tree (`#ifdef GCWINNT`) |
 | **Support Utilities** | None |
 
 ## Build & Verification
@@ -26,7 +26,10 @@ python3 build.py --target nt     # NT only  (or BUILD_TARGET=nt)
 python3 build.py --target utils  # support utilities only
 ```
 
-Original per-target handoff and recovery notes are preserved in `dos/`, `nt/`, `utils/`, or `docs/`.
+Original per-target handoff and recovery notes are preserved in `HANDOFF.md`, `RELEASE_NOTES.md`, and `nt/`.
+
+- **DOS 3.20 (`TTIGLA.DLL`, 30,357 B):** Whole-DLL byte-exact (`cmp -s` exit 0) via Borland C++ 3.1 + Phar Lap 286.
+- **Worldgroup 3.x NT Port (`nt/TTIGLA.DLL`, 28,672 B):** Clean Win32 PE32 port via Borland C++ 5.0 (`nt/build.py` or native Windows `nt/BUILD.BAT`), using `usroff()`/`uacoff()` for 256-line safety, packed 16-bit on-disk Btrieve record structs matching the shipped `.DAT` files, and `nt/wg3_compat.c` for Btrieve-to-DFA compatibility. See `RELEASE_NOTES.md` for details.
 
 ## Known Original Bugs & DOS/NT Notes
 

@@ -1,0 +1,5 @@
+LIBRARY TTIGLA
+EXPORTS
+    _init__iniaction @1
+    _glawdb @2
+    _glaactlst @3
